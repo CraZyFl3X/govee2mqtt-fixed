@@ -1,17 +1,17 @@
 # govee2mqtt-fixed
 
-Fork von [wez/govee2mqtt](https://github.com/wez/govee2mqtt) mit Korrekturen, die upstream noch nicht in einem Release stecken. Er ist als Home-Assistant-Add-on (`govee2mqtt_fixed`) und als Container-Image `ghcr.io/crazyfl3x/govee2mqtt-fixed` (amd64, arm64) nutzbar.
+Fork of [wez/govee2mqtt](https://github.com/wez/govee2mqtt) with fixes that are not yet part of an upstream release. Available as a Home Assistant add-on (`govee2mqtt_fixed`) and as the container image `ghcr.io/crazyfl3x/govee2mqtt-fixed` (amd64, arm64).
 
-## Was ist gefixt?
+## What is fixed?
 
-**Problem:** Seit dem 10.12.2026 liefert die Govee Platform-API für Gruppengeräte (`GeneralGroup`, `SameModeGroup`) in der Szenen-Abfrage (`/router/api/v1/device/scenes`) `"msg": null` und teils kein `code`. Der Parser von `GetDeviceScenesResponse` erwartete einen String und brach mit `invalid type: null, expected a string` ab. Die Bridge beendete sich beim Registrieren mit `FATAL: hass integration will not function`, und alle Govee-Entitäten in Home Assistant wurden `unavailable`. Es half auch nicht, Gruppen in der Govee-App zu löschen, weil die Cloud sie weiter auslieferte. Upstream: Issues #763, #766, #770, #771.
+**Problem:** Since 2026-12-10 the Govee Platform API returns `"msg": null` (and sometimes no `code`) for group devices (`GeneralGroup`, `SameModeGroup`) in the scenes endpoint (`/router/api/v1/device/scenes`). The `GetDeviceScenesResponse` parser expected a string and failed with `invalid type: null, expected a string`. The bridge then exited during Home Assistant registration with `FATAL: hass integration will not function`, and every Govee entity in Home Assistant became `unavailable`. Deleting groups in the Govee app did not help, because the cloud kept returning stale groups. Upstream issues: #763, #766, #770, #771.
 
 **Fix:**
-- `msg` und `code` in `GetDeviceScenesResponse` und den übrigen Platform-API-Antworten sind jetzt optional (Upstream-PR #764). Ein neuer Test deckt `msg: null` und fehlendes `code` ab.
-- Liefert die DIY-Szenenliste einer Gruppe einen Fehler (HTTP 400, „scene not supported“), bleiben deren normale Szenen erhalten (Upstream-PR #768).
-- Ergebnis: Ein einzelnes defektes Gruppengerät reißt die Registrierung nicht mehr ab. Die übrigen Geräte werden normal angelegt.
+- `msg` and `code` are now optional in `GetDeviceScenesResponse` and the other Platform API responses (upstream PR #764). A new test covers `msg: null` and a missing `code`.
+- If a group's DIY scene list returns an error (HTTP 400, "scene not supported"), its regular scenes are kept (upstream PR #768).
+- Result: a single broken group device no longer aborts registration, and all other devices are created normally.
 
-Sonst ist der Code unverändert gegenüber Upstream (Basis `2026.03.25-ab9deb66`). Sobald upstream ein Release mit Fix erscheint, sollte man zum offiziellen Add-on zurückwechseln.
+The code is otherwise identical to upstream (base `2026.03.25-ab9deb66`). Once upstream publishes a release containing the fix, switch back to the official add-on.
 
 ---
 
