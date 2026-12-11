@@ -1,3 +1,20 @@
+# govee2mqtt-fixed
+
+Fork von [wez/govee2mqtt](https://github.com/wez/govee2mqtt) mit Korrekturen, die upstream noch nicht in einem Release stecken. Er ist als Home-Assistant-Add-on (`govee2mqtt_fixed`) und als Container-Image `ghcr.io/crazyfl3x/govee2mqtt-fixed` (amd64, arm64) nutzbar.
+
+## Was ist gefixt?
+
+**Problem:** Seit dem 10.12.2026 liefert die Govee Platform-API für Gruppengeräte (`GeneralGroup`, `SameModeGroup`) in der Szenen-Abfrage (`/router/api/v1/device/scenes`) `"msg": null` und teils kein `code`. Der Parser von `GetDeviceScenesResponse` erwartete einen String und brach mit `invalid type: null, expected a string` ab. Die Bridge beendete sich beim Registrieren mit `FATAL: hass integration will not function`, und alle Govee-Entitäten in Home Assistant wurden `unavailable`. Es half auch nicht, Gruppen in der Govee-App zu löschen, weil die Cloud sie weiter auslieferte. Upstream: Issues #763, #766, #770, #771.
+
+**Fix:**
+- `msg` und `code` in `GetDeviceScenesResponse` und den übrigen Platform-API-Antworten sind jetzt optional (Upstream-PR #764). Ein neuer Test deckt `msg: null` und fehlendes `code` ab.
+- Liefert die DIY-Szenenliste einer Gruppe einen Fehler (HTTP 400, „scene not supported“), bleiben deren normale Szenen erhalten (Upstream-PR #768).
+- Ergebnis: Ein einzelnes defektes Gruppengerät reißt die Registrierung nicht mehr ab. Die übrigen Geräte werden normal angelegt.
+
+Sonst ist der Code unverändert gegenüber Upstream (Basis `2026.03.25-ab9deb66`). Sobald upstream ein Release mit Fix erscheint, sollte man zum offiziellen Add-on zurückwechseln.
+
+---
+
 # Govee to MQTT bridge for Home Assistant
 
 This repo provides a `govee` executable whose primary purpose is to act
